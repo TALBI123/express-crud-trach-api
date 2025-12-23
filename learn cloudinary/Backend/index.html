@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        background-color: #123;
+        height: 100vh;
+      }
+      button {
+        width: 160px;
+        height: 28px;
+        cursor: pointer;
+        color: azure;
+        background-color: rgb(124, 107, 253);
+        border: none;
+        border-radius: 5px;
+      }
+      form {
+        height: 230px;
+        width: 260px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        background-color: #134;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      .file-container {
+        border-radius: 6px;
+        height: 35px;
+        width: 80%;
+        /* background-color: #123; */
+        position: relative;
+        border: dashed azure 1px;
+        background: linear-gradient(120deg, #212738, #141721);
+        display: flex;
+        justify-content: center;
+        color: azure;
+        font-family: Arial, Helvetica, sans-serif;
+        align-items: center;
+      }
+      input[type="file"] {
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        border-radius: inherit;
+        opacity: 0;
+        position: absolute;
+      }
+      .container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 40%;
+        height: 80%;
+        flex-direction: column;
+        /* background-color: cadetblue; */
+      }
+      .container > * {
+        width: 90%;
+        height: 80px;
+        padding: 6px;
+        background-color: #134;
+        display: flex;
+        gap: 10px;
+        border-radius: 5px;
+      }
+      .container img {
+        height: 100%;
+        border-radius: 3px;
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <form action="">
+      <input type="email" placeholder="email" class="email" />
+      <input type="text" placeholder="name" class="name" />
+      <div class="file-container">
+        <p>Import an Image</p>
+        <input type="file" class="file" />
+      </div>
+
+      <button>submit</button>
+    </form>
+    <div class="container"></div>
+    <script>
+      const btn = document.querySelector("button");
+      const inpColor = document.querySelector(".color");
+      console.log('hoi')
+      document
+        .querySelector("form")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+        });
+      const getPersons = async () => {
+        const resp = await fetch("http://localhost:3000/persons");
+        const data = (await resp.json()).data;
+        document.querySelector(".container").innerHTML ="";
+        document.querySelector(".container").innerHTML += data.map(
+          (elm) => `   
+          <div>
+              <img src="${elm.image_url}" alt="">
+              <div class="text">
+                      <h3 style="font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">FullName :${elm.name} </h3>
+                  <p>email : ${elm.email} </p>
+               </div>
+           </div>`
+        ).join('');
+      };
+      getPersons();
+      btn.addEventListener("click", async () => {
+        const file = document.querySelector(".file").files[0];
+        if (!file) return;
+        const name = document.querySelector(".name").value;
+        const email = document.querySelector(".email").value;
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("name", name);
+        formData.append("email", email);
+        try {
+          const resp = await fetch("http://localhost:3000/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await resp.json();
+          getPersons();
+          console.log(data);
+        } catch (err) {
+          console.log("error : ", err);
+        }
+      });
+    </script>
+  </body>
+</html>
